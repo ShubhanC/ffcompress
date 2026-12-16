@@ -65,6 +65,8 @@ class PosixInstallerTests(InstallerCase):
         args = ["/bin/sh", str(ROOT / "install.sh"), "--prefix", str(self.prefix)]
         if binary:
             args += ["--binary", str(BINARY)]
+        elif "--binary" not in extra:
+            args += ["--from-source"]
         return subprocess.run(args + list(extra), cwd=self.root, env=env,
                               capture_output=True, text=True, timeout=90)
 
@@ -136,6 +138,8 @@ class PowerShellInstallerTests(InstallerCase):
                 "-Prefix", str(self.prefix), "-NoPathUpdate"]
         if binary:
             args += ["-Binary", str(BINARY)]
+        elif "-Binary" not in extra:
+            args += ["-FromSource"]
         return subprocess.run(args + list(extra), cwd=self.root, env=env,
                               capture_output=True, text=True, timeout=90)
 

@@ -44,4 +44,4 @@ jobs:
       - name: Build native executable
         run: cargo build --release --locked
       - name: Installer integration tests
-        run: ${{ matrix.python }} -m unittest -v test_install.py
+        run: ${{ matrix.python }} -m unittest -v test_install.py test_release_downloads.py test_release_powershell.py test_release_package.py
