@@ -230,22 +230,39 @@ The release workflow builds native binaries for all six targets above. It
 packages the first-party license, dependency and Rust standard-library notices,
 and SHA-256 manifests. A release becomes public only after every target succeeds.
 
-To publish the first release:
+Edit `RELEASE_NOTES.md` before releasing; the workflow uses that file as the
+release description. With `git` and an authenticated GitHub CLI (`gh auth login`)
+on `main`, run:
 
-1. Create the `ShubhanC/ffcompress` GitHub repository and connect your local remote.
-2. Commit and push the project, including the release workflow.
-3. Create and push a version tag matching `package.version` in `Cargo.toml`.
-   For version `0.1.0`:
+```sh
+./scripts/release.sh
+```
 
-   ```sh
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
+The script derives the tag from `package.version` in `Cargo.toml`, shows any
+uncommitted changes, asks for confirmation, commits them as `Release v0.1.0`,
+pushes `main` and the tag atomically, and follows the release workflow run.
+Use `--yes` to skip the confirmation prompt or `--no-watch` to stop after pushing.
+
+The equivalent manual steps for version `0.1.0` are:
+
+```sh
+git add -A
+git commit -m "Release v0.1.0"
+git tag -a v0.1.0 -m "ffcompress v0.1.0"
+git push --atomic origin main refs/tags/v0.1.0
+```
+
+Pushing the tag starts the workflow automatically. To trigger it manually after
+the tag exists, use `gh workflow run release.yml --ref main -f tag=v0.1.0`.
+Follow it with `gh run list --workflow=release.yml` and `gh run watch RUN_ID`.
+Creating a GitHub Release with `gh release create` does not build binaries;
+publish through the workflow instead.
 
 GitHub Actions publishes the binaries, notices, manifests, both installers, and
 the MIT license. Download installers become usable once that release is published.
-A published release is not overwritten; fix an unsuccessful draft by rerunning
-the workflow, or publish a new version for changes to an already published release.
+The workflow creates a draft, verifies all assets, and then publishes it; an
+existing draft is replaced if you rerun the workflow. A published release is not
+overwritten, so publish a new version for changes to an already published release.
 
 ## License
 

@@ -45,6 +45,9 @@ jobs:
           if tag[1:] != version:
               raise SystemExit(f"{tag} does not match Cargo version {version}")
           PY
+      - name: Validate release notes
+        shell: bash
+        run: test -s RELEASE_NOTES.md
 
   build:
     name: Build ${{ matrix.target }}
@@ -206,7 +209,7 @@ jobs:
             --latest="$latest" \
             --verify-tag \
             --title "ffcompress $RELEASE_TAG" \
-            --generate-notes
+            --notes-file RELEASE_NOTES.md
       - name: Verify remote draft asset set
         shell: bash
         run: |
